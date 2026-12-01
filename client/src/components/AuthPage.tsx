@@ -1,0 +1,16 @@
+import { useState, type FormEvent } from 'react';
+import type { AuthMode, ConnectionState } from '../types';
+
+type Props = { connection: ConnectionState; busy: boolean; error: string; onSubmit: (mode: AuthMode, username: string, password: string) => void; onRetry: () => void };
+
+export function AuthPage({ connection, busy, error, onSubmit, onRetry }: Props) {
+  const [mode, setMode] = useState<AuthMode>('login');
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  function submit(event: FormEvent) { event.preventDefault(); onSubmit(mode, username.trim(), password); }
+
+  return <main className="auth-layout">
+    <section className="auth-story"><a className="wordmark" href="#"><span className="mark">o</span> obscura</a><div className="story-copy"><span className="kicker">A quieter kind of connection</span><h1>Your words.<br /><i>Your people.</i><br />Your space.</h1><p>Private messaging should feel effortless. Obscura keeps the experience simple and the boundaries clear.</p><div className="story-foot"><span className="pulse" /> Built for private-by-design communication</div></div><div className="story-orb orb-a" /><div className="story-orb orb-b" /></section>
+    <section className="auth-side"><div className="auth-form-wrap"><div className="mobile-wordmark"><span className="mark">o</span> obscura</div><div className="connection-pill"><span className={`pulse ${connection === 'connected' ? 'pulse-live' : connection === 'connecting' ? 'pulse-wait' : ''}`} />{connection === 'connected' ? 'Server connected' : connection === 'connecting' ? 'Connecting to server…' : 'Server unavailable'}{connection !== 'connected' && <button type="button" onClick={onRetry}>Retry</button>}</div><h2>{mode === 'login' ? 'Welcome back' : 'Create your account'}</h2><p className="form-intro">{mode === 'login' ? 'Sign in to pick up where you left off.' : 'A few details, then your space is ready.'}</p><div className="auth-tabs"><button className={mode === 'login' ? 'selected' : ''} onClick={() => setMode('login')}>Sign in</button><button className={mode === 'register' ? 'selected' : ''} onClick={() => setMode('register')}>Create account</button></div><form onSubmit={submit}><label>Username<input value={username} onChange={(event) => setUsername(event.currentTarget.value)} autoComplete="username" placeholder="Your username" minLength={3} maxLength={32} required /></label><label>Password<input type="password" value={password} onChange={(event) => setPassword(event.currentTarget.value)} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} placeholder="Your password" minLength={12} maxLength={128} required /></label>{error && <div className="inline-error" role="alert">{error}</div>}<button className="primary-button auth-submit" disabled={busy || connection !== 'connected'}>{busy ? <><span className="spinner" /> Please wait</> : mode === 'login' ? 'Sign in securely' : 'Create account'}<span className="button-arrow">↗</span></button></form><div className="auth-assurance"><span>✦</span> Your password is never used as message encryption material.</div></div><footer className="auth-copyright">© 2026 Obscura <span>·</span> Privacy is the default.</footer></section>
+  </main>;
+}

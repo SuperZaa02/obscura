@@ -1,0 +1,14 @@
+DROP TABLE IF EXISTS audit_events;
+DROP TABLE IF EXISTS message_delivery;
+DROP TABLE IF EXISTS messages;
+DROP TABLE IF EXISTS group_events;
+DROP TABLE IF EXISTS group_members;
+DROP TABLE IF EXISTS groups;
+DROP TABLE IF EXISTS conversation_members;
+DROP TABLE IF EXISTS conversations;
+DROP TABLE IF EXISTS one_time_prekeys;
+DROP TABLE IF EXISTS signed_prekeys;
+DROP TABLE IF EXISTS identity_keys;
+DROP TABLE IF EXISTS user_sessions;
+DROP TABLE IF EXISTS devices;
+DROP TABLE IF EXISTS users;

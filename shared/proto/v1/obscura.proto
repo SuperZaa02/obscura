@@ -1,0 +1,163 @@
+syntax = "proto3";
+
+package obscura.v1;
+
+// All application messages are this envelope encoded as one Protobuf binary frame.
+// New fields must use new field numbers; never reuse removed numbers.
+message Envelope {
+  uint32 protocol_version = 1;
+  bytes request_id = 2; // opaque correlation ID, 1..=32 bytes
+  oneof payload {
+    RegisterRequest register_request = 10;
+    LoginRequest login_request = 11;
+    AuthenticateRequest authenticate_request = 12;
+    LogoutRequest logout_request = 13;
+    AuthResponse auth_response = 14;
+    SendMessageRequest send_message = 20;
+    SendMessageResponse send_message_response = 21;
+    SyncRequest sync_request = 22;
+    SyncResponse sync_response = 23;
+    AckRequest ack_request = 24;
+    AckResponse ack_response = 25;
+    MessageReceived message_received = 26;
+    CreateDirectConversationRequest create_direct_conversation = 40;
+    ConversationResponse conversation_response = 41;
+    CreateGroupRequest create_group = 42;
+    UpdateGroupMetadataRequest update_group_metadata = 43;
+    InviteGroupMemberRequest invite_group_member = 44;
+    RemoveGroupMemberRequest remove_group_member = 45;
+    GroupResponse group_response = 46;
+    GroupEvent group_event = 47;
+    RegisterDeviceRequest register_device = 50;
+    DeviceResponse device_response = 51;
+    PrekeyBundleRequest prekey_bundle_request = 52;
+    PrekeyBundleResponse prekey_bundle_response = 53;
+    DeliveryUpdate delivery_update = 54;
+    SyncGroupEventsRequest sync_group_events_request = 55;
+    SyncGroupEventsResponse sync_group_events_response = 56;
+    FindUserRequest find_user_request = 57;
+    FindUserResponse find_user_response = 58;
+    ListConversationsRequest list_conversations_request = 59;
+    ListConversationsResponse list_conversations_response = 60;
+    ConversationHistoryRequest conversation_history_request = 61;
+    ConversationHistoryResponse conversation_history_response = 62;
+    ProtocolError error = 30;
+  }
+}
+
+message RegisterRequest { string username = 1; string password = 2; }
+message LoginRequest { string username = 1; string password = 2; }
+message AuthenticateRequest { string access_token = 1; }
+message LogoutRequest {}
+message AuthResponse {
+  string user_id = 1;
+  string access_token = 2;
+  int64 expires_at_unix = 3;
+}
+message SendMessageRequest {
+  string conversation_id = 1;
+  bytes ciphertext = 2;
+}
+message SendMessageResponse {
+  string message_id = 1;
+  int64 created_at_unix_ms = 2;
+  int64 sequence_number = 3;
+}
+message SyncRequest { uint32 limit = 1; }
+message SyncResponse { repeated EncryptedMessage messages = 1; }
+message ConversationHistoryRequest {
+  string conversation_id = 1;
+  int64 after_sequence = 2;
+  uint32 limit = 3;
+}
+message ConversationHistoryResponse {
+  repeated EncryptedMessage messages = 1;
+  int64 next_sequence = 2;
+}
+message EncryptedMessage {
+  string message_id = 1;
+  string conversation_id = 2;
+  string sender_id = 3;
+  bytes ciphertext = 4;
+  int64 created_at_unix_ms = 5;
+  int64 sequence_number = 6;
+}
+message AckRequest { string message_id = 1; }
+message AckResponse { bool accepted = 1; }
+message DeliveryUpdate {
+  string message_id = 1;
+  string recipient_user_id = 2;
+  int64 acknowledged_at_unix_ms = 3;
+}
+message MessageReceived { EncryptedMessage message = 1; }
+message CreateDirectConversationRequest { string peer_user_id = 1; }
+message ConversationResponse { string conversation_id = 1; }
+message FindUserRequest { string username = 1; }
+message FindUserResponse { string user_id = 1; string username = 2; }
+message ListConversationsRequest { uint32 limit = 1; }
+message ListConversationsResponse { repeated ConversationSummary conversations = 1; }
+message ConversationSummary {
+  string conversation_id = 1;
+  string kind = 2;
+  repeated string member_user_ids = 3;
+  bytes group_metadata_ciphertext = 4;
+}
+message CreateGroupRequest { bytes metadata_ciphertext = 1; }
+message UpdateGroupMetadataRequest { string group_id = 1; bytes metadata_ciphertext = 2; bytes group_event_ciphertext = 3; }
+message InviteGroupMemberRequest { string group_id = 1; string user_id = 2; string role = 3; bytes group_event_ciphertext = 4; }
+message RemoveGroupMemberRequest { string group_id = 1; string user_id = 2; bytes group_event_ciphertext = 3; }
+message GroupResponse { string group_id = 1; bool accepted = 2; }
+message GroupEvent {
+  string group_id = 1;
+  GroupEventType event_type = 2;
+  string actor_user_id = 3;
+  string affected_user_id = 4;
+  int64 created_at_unix_ms = 5;
+  int64 sequence_number = 6;
+  bytes event_ciphertext = 7;
+}
+enum GroupEventType {
+  GROUP_EVENT_TYPE_UNSPECIFIED = 0;
+  GROUP_MEMBER_INVITED = 1;
+  GROUP_MEMBER_REMOVED = 2;
+  GROUP_METADATA_UPDATED = 3;
+  GROUP_CREATED = 4;
+}
+message RegisterDeviceRequest {
+  string name = 1;
+  bytes identity_public_key = 2;
+  string identity_algorithm = 3;
+  bytes identity_signature = 4;
+  bytes signed_prekey = 5;
+  bytes signed_prekey_signature = 6;
+  repeated bytes one_time_prekeys = 7;
+}
+message DeviceResponse { string device_id = 1; bool accepted = 2; }
+message SyncGroupEventsRequest {
+  string group_id = 1;
+  int64 after_sequence = 2;
+  uint32 limit = 3;
+}
+message SyncGroupEventsResponse {
+  repeated GroupEvent events = 1;
+  int64 next_sequence = 2;
+}
+message PrekeyBundleRequest { string user_id = 1; string device_id = 2; }
+message PrekeyBundleResponse {
+  string user_id = 1;
+  string device_id = 2;
+  bytes identity_public_key = 3;
+  string identity_algorithm = 4;
+  bytes identity_signature = 5;
+  bytes signed_prekey = 6;
+  bytes signed_prekey_signature = 7;
+  string one_time_prekey_id = 8;
+  bytes one_time_prekey = 9;
+}
+message ProtocolError {
+  string code = 1;
+  string message = 2;
+  bool retryable = 3;
+}
+
+// Protobuf enum values are reserved for future additions; see protocol documentation.

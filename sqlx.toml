@@ -1,0 +1,6 @@
+[migrate]
+source = "server/migrations"
+
+[migrate.defaults]
+migration-type = "reversible"
+migration-versioning = "sequential"

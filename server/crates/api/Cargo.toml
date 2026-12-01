@@ -1,0 +1,34 @@
+[package]
+name = "obscura-api"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+axum.workspace = true
+bytes.workspace = true
+chrono.workspace = true
+dotenvy.workspace = true
+futures-util.workspace = true
+obscura-auth = { path = "../auth" }
+obscura-common = { path = "../common" }
+obscura-database = { path = "../database" }
+obscura-messaging = { path = "../messaging" }
+sqlx.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+http-body-util = "0.1"
+tower = { version = "0.5", features = ["util"] }
+criterion = "0.5"
+sqlx = { workspace = true, features = ["macros"] }
+
+[[bench]]
+name = "protocol"
+harness = false
